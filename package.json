@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "title": "Notification Center",
   "description": "Interact with macOS Notification Center via notif CLI",
-  "icon": "assets/command-icon.png",
+  "icon": "command-icon.png",
   "author": "luw2007",
   "categories": [
     "System"
@@ -27,7 +27,7 @@
       "name": "keyword-monitor",
       "title": "Monitor Notifications",
       "description": "Menu bar monitoring with optional keyword filtering and always-on alerts",
-      "icon": "assets/command-icon.png",
+      "icon": "command-icon.png",
       "mode": "menu-bar",
       "interval": "5s"
     }
