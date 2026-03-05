@@ -1,0 +1,126 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "notif-center",
+  "title": "Notification Center",
+  "description": "Interact with macOS Notification Center via notif CLI",
+  "icon": "command-icon.png",
+  "author": "luwei-will",
+  "categories": [
+    "System"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "list-notifications",
+      "title": "List Notifications",
+      "description": "List and interact with macOS notifications",
+      "mode": "no-view"
+    },
+    {
+      "name": "show-notifications",
+      "title": "Show Notifications",
+      "description": "Show notification list UI",
+      "mode": "view"
+    },
+    {
+      "name": "monitor-notifications",
+      "title": "Monitor Notifications",
+      "description": "Monitor new notifications and show alerts",
+      "mode": "no-view",
+      "interval": "5s"
+    },
+    {
+      "name": "keyword-monitor",
+      "title": "Keyword Monitor",
+      "description": "Monitor notifications with keyword filtering",
+      "icon": "command-icon.png",
+      "mode": "menu-bar",
+      "interval": "10s"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "notifPath",
+      "title": "notif Binary Path",
+      "description": "Absolute path to the notif binary",
+      "type": "textfield",
+      "required": false,
+      "default": "notif",
+      "placeholder": "notif or /path/to/notif"
+    },
+    {
+      "name": "autoOpenSingleNotification",
+      "title": "Auto Open Single Notification",
+      "description": "Automatically open the notification when only one exists in Notification Center",
+      "type": "checkbox",
+      "required": false,
+      "default": false,
+      "label": "Enable"
+    },
+    {
+      "name": "alwaysOpenFirstNotification",
+      "title": "Always Open Latest Notification",
+      "description": "Always open the latest (most recent) notification automatically, regardless of how many notifications exist. Note: Notifications are displayed in FIFO order, with the newest at the bottom.",
+      "type": "checkbox",
+      "required": false,
+      "default": false,
+      "label": "Enable"
+    },
+    {
+      "name": "keywords",
+      "title": "Keywords for Monitoring",
+      "description": "Comma-separated keywords to filter notifications (case-insensitive)",
+      "type": "textfield",
+      "required": false,
+      "default": "",
+      "placeholder": "urgent, important, error"
+    },
+    {
+      "name": "autoOpenKeywordMatch",
+      "title": "Auto Open Keyword Matched Notification",
+      "description": "Automatically open notification when keyword is matched",
+      "type": "checkbox",
+      "required": false,
+      "default": false,
+      "label": "Enable"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.93.3",
+    "@raycast/utils": "^1.18.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^1.0.11",
+    "@types/node": "22.13.9",
+    "@types/react": "19.0.10",
+    "eslint": "^9.21.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "prepublishOnly": "echo \"Error: no publish\" && exit 1",
+    "publish": "npx @raycast/api@latest publish",
+    "test:notif": "node -e \"const { execSync } = require('child_process'); try { const result = execSync('notif list', { encoding: 'utf-8', env: { ...process.env, PATH: require('path').join(require('os').homedir(), 'bin') + ':' + process.env.PATH } }); console.log('✅ notif works:', result); } catch (e) { console.error('❌ notif failed:', e.message); process.exit(1); }\"",
+    "logs": "tail -f ~/Library/Logs/Raycast/extensions.log"
+  },
+  "keywords": [
+    "raycast",
+    "extension",
+    "notification",
+    "notification-center",
+    "macos",
+    "notif"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luw2007/notif-center-raycast"
+  },
+  "bugs": {
+    "url": "https://github.com/luw2007/notif-center-raycast/issues"
+  },
+  "homepage": "https://github.com/luw2007/notif-center-raycast#readme"
+}
