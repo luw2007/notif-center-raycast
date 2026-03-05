@@ -4,12 +4,11 @@ Interact with macOS Notification Center directly from Raycast using the [notif](
 
 ## Features
 
-- 📋 **List Notifications**: View all notifications in a searchable list
+- 🚀 **Open Notifications**: Auto-open latest notification or jump to actionable list view
 - 🖱️ **Click Notifications**: Open notifications with a single click
 - 🗑️ **Dismiss Notifications**: Clear individual or grouped notifications
 - 📦 **Group Management**: Expand and collapse notification groups
-- 🔔 **Monitor Mode**: Get alerts for new notifications with auto-open option
-- 🔍 **Keyword Monitor**: Menu bar icon that filters notifications by keywords
+- 🔔 **Monitor Notifications (Menu Bar)**: Single menu bar monitor with optional keyword filtering and always-on new-notification alerts
 - ⚙️ **Configurable**: Set custom paths and behavior preferences
 
 ## Prerequisites
@@ -47,40 +46,36 @@ Search for "Notification Center" in the Raycast Store and install it.
 
 ## Commands
 
-### List Notifications
+### Open Notifications
 
-Quickly list all notifications. If only one notification exists and auto-open is enabled, it will be opened automatically.
+Runs a quick entry command:
+
+- If `Always Open Latest Notification` is enabled, it clicks the latest non-group notification directly
+- Else if `Auto Open Single Notification` is enabled and only one non-group notification exists, it clicks that notification
+- Otherwise, it opens the `Manage Notifications` command
 
 **Shortcut**: Assign a hotkey in Raycast settings for quick access
 
-### Show Notifications
+### Manage Notifications
 
 Opens a detailed list view with the following actions:
 
-- **Enter**: Open notification (click action)
+- **Enter**: Click / open notification (non-group items)
 - **⌘D**: Dismiss notification
-- **⌘E**: Expand group
-- **⌘L**: Collapse group
+- **⌘E**: Expand group (group items)
+- **⌘L**: Collapse group (group items)
 - **⌘R**: Refresh list
 - **⌘C**: Copy notification text
 
 ### Monitor Notifications
 
-Background command that monitors for new notifications. When a new notification arrives:
+Single monitoring command in menu bar with two modes:
 
-- Shows an alert with notification details
-- Auto-clicks after 3 seconds (dismissible)
-- Can be configured to run at intervals
-
-### Keyword Monitor
-
-Menu bar extra that continuously monitors notifications with keyword filtering:
-
-- Displays a menu bar icon showing matched notification count
+- Displays a menu bar icon and matched notification count
 - Filters notifications by configured keywords (case-insensitive)
+- Shows alert popups for every new notification
 - Click menu bar icon to view and interact with matched notifications
 - Quick access to configure keywords
-- Optional auto-open for keyword-matched notifications
 
 ## Configuration
 
@@ -103,10 +98,6 @@ When enabled, automatically opens the notification if only one exists in the not
 Comma-separated list of keywords to filter notifications (case-insensitive). Examples:
 - `urgent, important, error`
 - `meeting, calendar, reminder`
-
-### Auto Open Keyword Matched Notification
-
-When enabled, automatically opens notifications that match configured keywords.
 
 ## Development
 

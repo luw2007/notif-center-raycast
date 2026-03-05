@@ -4,7 +4,7 @@
   "title": "Notification Center",
   "description": "Interact with macOS Notification Center via notif CLI",
   "icon": "command-icon.png",
-  "author": "luwei-will",
+  "author": "luw2007",
   "categories": [
     "System"
   ],
@@ -12,30 +12,23 @@
   "commands": [
     {
       "name": "list-notifications",
-      "title": "List Notifications",
-      "description": "List and interact with macOS notifications",
+      "title": "Open Notifications",
+      "description": "Auto-open latest notification or jump to notification actions",
       "mode": "no-view"
     },
     {
       "name": "show-notifications",
-      "title": "Show Notifications",
-      "description": "Show notification list UI",
+      "title": "Manage Notifications",
+      "description": "Browse notifications and run click, dismiss, expand, and collapse actions",
       "mode": "view"
     },
     {
-      "name": "monitor-notifications",
-      "title": "Monitor Notifications",
-      "description": "Monitor new notifications and show alerts",
-      "mode": "no-view",
-      "interval": "5s"
-    },
-    {
       "name": "keyword-monitor",
-      "title": "Keyword Monitor",
-      "description": "Monitor notifications with keyword filtering",
+      "title": "Monitor Notifications",
+      "description": "Menu bar monitoring with optional keyword filtering and always-on alerts",
       "icon": "command-icon.png",
       "mode": "menu-bar",
-      "interval": "10s"
+      "interval": "5s"
     }
   ],
   "preferences": [
@@ -68,21 +61,12 @@
     },
     {
       "name": "keywords",
-      "title": "Keywords for Monitoring",
-      "description": "Comma-separated keywords to filter notifications (case-insensitive)",
+      "title": "Keywords for Menu Bar Filtering",
+      "description": "Comma-separated keywords for menu bar matching (case-insensitive)",
       "type": "textfield",
       "required": false,
       "default": "",
       "placeholder": "urgent, important, error"
-    },
-    {
-      "name": "autoOpenKeywordMatch",
-      "title": "Auto Open Keyword Matched Notification",
-      "description": "Automatically open notification when keyword is matched",
-      "type": "checkbox",
-      "required": false,
-      "default": false,
-      "label": "Enable"
     }
   ],
   "dependencies": {
@@ -93,7 +77,7 @@
     "@raycast/eslint-config": "^1.0.11",
     "@types/node": "22.13.9",
     "@types/react": "19.0.10",
-    "eslint": "^9.21.0",
+    "eslint": "8.57.1",
     "prettier": "^3.5.3",
     "typescript": "^5.8.2"
   },

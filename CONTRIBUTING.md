@@ -132,7 +132,7 @@ npm run build
 src/
 ├── list-notifications.tsx    # Entry point command
 ├── show-notifications.tsx    # List view with actions
-├── monitor-notifications.tsx # Background monitor
+├── keyword-monitor.tsx       # Menu bar monitor with keyword filtering
 └── notif-client.ts           # Core notif CLI wrapper
 ```
 
