@@ -14,10 +14,8 @@ type ExtensionPreferences = {
   "autoOpenSingleNotification": boolean,
   /** Always Open Latest Notification - Always open the latest (most recent) notification automatically, regardless of how many notifications exist. Note: Notifications are displayed in FIFO order, with the newest at the bottom. */
   "alwaysOpenFirstNotification": boolean,
-  /** Keywords for Monitoring - Comma-separated keywords to filter notifications (case-insensitive) */
-  "keywords": string,
-  /** Auto Open Keyword Matched Notification - Automatically open notification when keyword is matched */
-  "autoOpenKeywordMatch": boolean
+  /** Keywords for Menu Bar Filtering - Comma-separated keywords for menu bar matching (case-insensitive) */
+  "keywords": string
 }
 
 /** Preferences accessible in all the extension's commands */
@@ -28,8 +26,6 @@ declare namespace Preferences {
   export type ListNotifications = ExtensionPreferences & {}
   /** Preferences accessible in the `show-notifications` command */
   export type ShowNotifications = ExtensionPreferences & {}
-  /** Preferences accessible in the `monitor-notifications` command */
-  export type MonitorNotifications = ExtensionPreferences & {}
   /** Preferences accessible in the `keyword-monitor` command */
   export type KeywordMonitor = ExtensionPreferences & {}
 }
@@ -39,8 +35,6 @@ declare namespace Arguments {
   export type ListNotifications = {}
   /** Arguments passed to the `show-notifications` command */
   export type ShowNotifications = {}
-  /** Arguments passed to the `monitor-notifications` command */
-  export type MonitorNotifications = {}
   /** Arguments passed to the `keyword-monitor` command */
   export type KeywordMonitor = {}
 }

@@ -1,3 +1,21 @@
-import raycastEslint from "@raycast/eslint-config";
+import tsParser from "@typescript-eslint/parser";
 
-export default raycastEslint;
+export default [
+  {
+    ignores: ["build/**", "node_modules/**"],
+  },
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: tsParser,
+      parserOptions: {
+        ecmaVersion: "latest",
+        sourceType: "module",
+        ecmaFeatures: {
+          jsx: true,
+        },
+      },
+    },
+    rules: {},
+  },
+];

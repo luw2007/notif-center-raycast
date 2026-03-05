@@ -8,7 +8,6 @@ export interface Preferences {
   autoOpenSingleNotification: boolean;
   alwaysOpenFirstNotification: boolean;
   keywords: string;
-  autoOpenKeywordMatch: boolean;
 }
 
 export interface NotificationItem {
