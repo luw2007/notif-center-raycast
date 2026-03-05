@@ -2,6 +2,46 @@
 
 Interact with macOS Notification Center directly from Raycast using the [notif](https://github.com/airbnb/notif) CLI tool.
 
+## What is notfi / notif?
+
+`notfi` usually refers to `notif` (Airbnb's open-source CLI):
+
+- It reads notifications from macOS Notification Center (`notif list`)
+- It performs notification actions (`notif click`, `notif dismiss`, `notif expand`, `notif collapse`)
+- It serves as the low-level execution layer for this Raycast extension
+
+This project itself is a Raycast command interface and interaction layer. It does not directly manipulate Notification Center internals; all notification operations are delegated to the `notif` binary.
+
+## Install notif (required)
+
+Choose one of the following installation methods:
+
+```bash
+# 1) Homebrew (recommended)
+brew install notif
+
+# 2) Verify installation
+which notif
+notif list
+```
+
+Or install from releases: https://github.com/airbnb/notif/releases
+
+After installation:
+
+- Ensure `notif` is in your `PATH`, or
+- Set an absolute path in Raycast extension settings (`notif Binary Path`)
+
+## Project dependencies on underlying capabilities
+
+This extension depends on the following foundational capabilities:
+
+- **macOS Notification Center accessibility** via `notif` CLI
+- **Raycast runtime and API** (`@raycast/api`) for command execution, list rendering, actions, and menu bar integration
+- **Raycast extension utilities** (`@raycast/utils`) for convenience helpers and runtime ergonomics
+
+Without `notif`, the extension can load in Raycast but cannot read or operate notifications.
+
 ## Features
 
 - 🚀 **Open Notifications**: Auto-open latest notification or jump to actionable list view
@@ -24,6 +64,18 @@ brew install notif
 ```
 
 Make sure `notif` is in your PATH or configure the absolute path in Raycast settings.
+
+## Raycast side setup
+
+After installing this extension in Raycast:
+
+1. Open Raycast Settings → Extensions → Notification Center
+2. Configure `notif Binary Path` (default `notif`)
+3. Optionally enable:
+   - `Auto Open Single Notification`
+   - `Always Open Latest Notification`
+   - `Keywords for Menu Bar Filtering`
+4. Assign hotkeys for `Open Notifications` / `Manage Notifications`
 
 ## Installation
 
