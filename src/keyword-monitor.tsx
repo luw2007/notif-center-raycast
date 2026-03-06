@@ -21,6 +21,7 @@ import {
 
 const AUTO_CLICK_TIMEOUT_MS = 3000;
 const MAX_ALERT_MESSAGE_LENGTH = 200;
+const MAX_ALERTS_PER_TICK = 1;
 
 const STORAGE_KEY_LAST_NOTIFICATION_IDS =
   "keyword-monitor:last-notification-ids";
@@ -71,35 +72,37 @@ async function handleNewNotificationAlert(
   const alertTitle = `新通知：${notification.app}`;
   const alertMessage = formatAlertMessage(notification);
 
-  let autoConfirmed = false;
-  const autoClickTimer = setTimeout(async () => {
-    autoConfirmed = true;
-    await clickNotification(notification.id);
+  let isHandled = false;
+  const autoClickTimer = setTimeout(() => {
+    if (isHandled) return;
+    isHandled = true;
+    void clickNotification(notification.id);
   }, AUTO_CLICK_TIMEOUT_MS);
 
-  try {
-    const userConfirmed = await confirmAlert({
-      title: alertTitle,
-      message: alertMessage,
-      primaryAction: {
-        title: "立即打开",
-        style: Alert.ActionStyle.Default,
-      },
-      dismissAction: {
-        title: "忽略",
-        style: Alert.ActionStyle.Cancel,
-      },
+  void confirmAlert({
+    title: alertTitle,
+    message: alertMessage,
+    primaryAction: {
+      title: "立即打开",
+      style: Alert.ActionStyle.Default,
+    },
+    dismissAction: {
+      title: "忽略",
+      style: Alert.ActionStyle.Cancel,
+    },
+  })
+    .then((userConfirmed) => {
+      if (isHandled) return;
+      isHandled = true;
+      clearTimeout(autoClickTimer);
+      if (userConfirmed) {
+        void clickNotification(notification.id);
+      }
+    })
+    .catch((error: unknown) => {
+      clearTimeout(autoClickTimer);
+      console.error("[ERROR] Error showing alert:", error);
     });
-
-    clearTimeout(autoClickTimer);
-
-    if (!autoConfirmed && userConfirmed) {
-      await clickNotification(notification.id);
-    }
-  } catch (error: unknown) {
-    clearTimeout(autoClickTimer);
-    console.error("[ERROR] Error showing alert:", error);
-  }
 }
 
 export default function KeywordMonitor() {
@@ -125,7 +128,6 @@ export default function KeywordMonitor() {
     data: notifications = [],
     isLoading,
     error,
-    revalidate,
   } = usePromise(
     async (
       rawKeywords: string,
@@ -148,8 +150,12 @@ export default function KeywordMonitor() {
         ).filter((notification) => !notification.isGroup);
 
         if (parsedKeywords.length === 0) {
-          for (const notification of newNotifications) {
-            await handleNewNotificationAlert(notification);
+          if (newNotifications.length > MAX_ALERTS_PER_TICK) {
+            await showHUD(`🔔 新通知：${newNotifications.length} 条`);
+          }
+          const alerts = newNotifications.slice(-MAX_ALERTS_PER_TICK);
+          for (const notification of alerts) {
+            void handleNewNotificationAlert(notification);
           }
         } else {
           const matchedNewNotifications = filterNotificationsByKeywords(
@@ -186,16 +192,6 @@ export default function KeywordMonitor() {
     { execute: !isIdsLoading },
   );
 
-  useEffect(() => {
-    if (isIdsLoading) return;
-    const intervalId = setInterval(() => {
-      if (!isLoading) {
-        revalidate();
-      }
-    }, 5000);
-    return () => clearInterval(intervalId);
-  }, [isIdsLoading, isLoading, revalidate]);
-
   if (error) {
     console.error("[ERROR] Failed to get notifications:", error);
   }
@@ -203,22 +199,18 @@ export default function KeywordMonitor() {
   const hasKeywords = keywords.length > 0;
   const matchCount = notifications.length;
 
-  let icon = Icon.MagnifyingGlass;
+  let icon = Icon.Bell;
   let title = "";
   let tooltip = "关键字监听";
 
   if (isLoading) {
-    icon = Icon.Clock;
     tooltip = "关键字监听加载中";
   } else if (!hasKeywords) {
-    icon = Icon.Bell;
     tooltip = "全量新通知提醒已启用";
   } else if (matchCount > 0) {
-    icon = Icon.Bell;
     title = `${matchCount}`;
     tooltip = `${matchCount} 条匹配通知`;
   } else {
-    icon = Icon.MagnifyingGlass;
     tooltip = `监听中: ${keywords.join(", ")}`;
   }
 

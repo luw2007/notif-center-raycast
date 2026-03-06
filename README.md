@@ -126,7 +126,7 @@ Single monitoring command in menu bar with two modes:
 - Displays a menu bar icon and matched notification count
 - Filters notifications by configured keywords (case-insensitive)
 - New-notification behavior depends on whether keywords are configured:
-  - No keywords: show an alert popup for each new notification (auto-click after 3s unless dismissed)
+  - No keywords: show an alert popup for the newest new notification (auto-click after 3s unless dismissed); if multiple arrive at once, it also shows a HUD summary to avoid Raycast execution timeouts
   - With keywords: only react to new notifications that match keywords
 - When keywords are configured, auto-open behavior follows existing preferences:
   - If `Always Open Latest Notification` is enabled, it auto-opens the newest matched notification

@@ -28,6 +28,7 @@ yarn-error.log*
 
 # Raycast
 .raycast/
+.raycast-build/
 
 # Internal
 .trae/
