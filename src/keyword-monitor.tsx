@@ -5,7 +5,7 @@ import {
   getPreferenceValues,
   Icon,
   open,
-  openCommandPreferences,
+  openExtensionPreferences,
   showHUD,
 } from "@raycast/api";
 import { useLocalStorage, usePromise } from "@raycast/utils";
@@ -262,9 +262,9 @@ export default function KeywordMonitor() {
 
       <MenuBarExtra.Section>
         <MenuBarExtra.Item
-          title="配置关键字..."
+          title="打开插件配置..."
           icon={Icon.Gear}
-          onAction={openCommandPreferences}
+          onAction={openExtensionPreferences}
           shortcut={{ modifiers: ["cmd"], key: "," }}
         />
         <MenuBarExtra.Item
