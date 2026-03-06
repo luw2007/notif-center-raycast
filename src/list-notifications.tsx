@@ -1,13 +1,8 @@
+import { LaunchType, launchCommand, showHUD } from "@raycast/api";
 import {
-  LaunchType,
-  getPreferenceValues,
-  launchCommand,
-  showHUD,
-} from "@raycast/api";
-import {
+  getNormalizedPreferences,
   listNotifications,
   runNotifCommand,
-  Preferences,
 } from "./notif-client";
 
 function getErrorMessage(error: unknown): string {
@@ -21,7 +16,7 @@ function shouldAutoOpenNotification(
   return enabled && notifications.length === 1 && !notifications[0].isGroup;
 }
 
-function shouldAlwaysOpenFirst(
+function shouldAlwaysOpenLatest(
   enabled: boolean,
   notifications: Array<{ isGroup: boolean }>,
 ): boolean {
@@ -37,8 +32,8 @@ function getLatestNotification<T>(notifications: T[]): T {
 }
 
 export default async function ListNotificationsEntry(): Promise<void> {
-  const { autoOpenSingleNotification, alwaysOpenFirstNotification } =
-    getPreferenceValues<Preferences>();
+  const { autoOpenSingleNotification, alwaysOpenLatestNotification } =
+    getNormalizedPreferences();
 
   try {
     const notifications = listNotifications();
@@ -48,7 +43,7 @@ export default async function ListNotificationsEntry(): Promise<void> {
       return;
     }
 
-    if (shouldAlwaysOpenFirst(alwaysOpenFirstNotification, notifications)) {
+    if (shouldAlwaysOpenLatest(alwaysOpenLatestNotification, notifications)) {
       const notification = getLatestNotification(notifications);
       runNotifCommand("click", notification.id);
       await showHUD(`✅ Opened latest notification #${notification.id}`);

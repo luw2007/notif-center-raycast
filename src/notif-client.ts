@@ -10,6 +10,23 @@ export interface Preferences {
   keywords: string;
 }
 
+export interface NormalizedPreferences {
+  notifPath: string;
+  autoOpenSingleNotification: boolean;
+  alwaysOpenLatestNotification: boolean;
+  keywords: string;
+}
+
+export function getNormalizedPreferences(): NormalizedPreferences {
+  const raw = getPreferenceValues<Preferences>();
+  return {
+    notifPath: raw.notifPath,
+    autoOpenSingleNotification: raw.autoOpenSingleNotification,
+    alwaysOpenLatestNotification: raw.alwaysOpenFirstNotification,
+    keywords: raw.keywords,
+  };
+}
+
 export interface NotificationItem {
   id: number;
   app: string;
