@@ -125,9 +125,16 @@ Single monitoring command in menu bar with two modes:
 
 - Displays a menu bar icon and matched notification count
 - Filters notifications by configured keywords (case-insensitive)
-- Shows alert popups for every new notification
+- New-notification behavior depends on whether keywords are configured:
+  - No keywords: show an alert popup for each new notification (auto-click after 3s unless dismissed)
+  - With keywords: only react to new notifications that match keywords
+- When keywords are configured, auto-open behavior follows existing preferences:
+  - If `Always Open Latest Notification` is enabled, it auto-opens the newest matched notification
+  - Else if `Auto Open Single Notification` is enabled and only one matched notification is new, it auto-opens it
 - Click menu bar icon to view and interact with matched notifications
 - Quick access to configure keywords
+
+Note: The monitor only triggers actions for notifications that arrive after the monitor has captured an initial snapshot. Existing notifications won't trigger actions immediately.
 
 ## Configuration
 

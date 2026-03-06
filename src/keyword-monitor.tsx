@@ -8,9 +8,11 @@ import {
   openCommandPreferences,
   showHUD,
 } from "@raycast/api";
-import { usePromise } from "@raycast/utils";
+import { useLocalStorage, usePromise } from "@raycast/utils";
+import { useEffect, useRef } from "react";
 import {
   listNotifications,
+  filterNotificationsByKeywords,
   NotificationItem,
   parseKeywords,
   Preferences,
@@ -20,8 +22,8 @@ import {
 const AUTO_CLICK_TIMEOUT_MS = 3000;
 const MAX_ALERT_MESSAGE_LENGTH = 200;
 
-let lastNotificationIds = new Set<number>();
-let isMonitorInitialized = false;
+const STORAGE_KEY_LAST_NOTIFICATION_IDS =
+  "keyword-monitor:last-notification-ids";
 
 async function clickNotification(notificationId: number): Promise<void> {
   try {
@@ -66,7 +68,7 @@ function findNewNotifications(
 async function handleNewNotificationAlert(
   notification: NotificationItem,
 ): Promise<void> {
-  const alertTitle = `New notification: ${notification.app}`;
+  const alertTitle = `新通知：${notification.app}`;
   const alertMessage = formatAlertMessage(notification);
 
   let autoConfirmed = false;
@@ -80,11 +82,11 @@ async function handleNewNotificationAlert(
       title: alertTitle,
       message: alertMessage,
       primaryAction: {
-        title: "Open Now",
+        title: "立即打开",
         style: Alert.ActionStyle.Default,
       },
       dismissAction: {
-        title: "Dismiss",
+        title: "忽略",
         style: Alert.ActionStyle.Cancel,
       },
     });
@@ -101,51 +103,98 @@ async function handleNewNotificationAlert(
 }
 
 export default function KeywordMonitor() {
-  const { keywords: keywordsStr } = getPreferenceValues<Preferences>();
+  const {
+    autoOpenSingleNotification,
+    alwaysOpenFirstNotification,
+    keywords: keywordsStr,
+  } = getPreferenceValues<Preferences>();
   const keywords = parseKeywords(keywordsStr);
+
+  const {
+    value: lastNotificationIds = [],
+    setValue: setLastNotificationIds,
+    isLoading: isIdsLoading,
+  } = useLocalStorage<number[]>(STORAGE_KEY_LAST_NOTIFICATION_IDS, []);
+  const lastIdsRef = useRef<number[]>(lastNotificationIds);
+
+  useEffect(() => {
+    lastIdsRef.current = lastNotificationIds;
+  }, [lastNotificationIds]);
 
   const {
     data: notifications = [],
     isLoading,
     error,
+    revalidate,
   } = usePromise(
-    async (rawKeywords: string): Promise<NotificationItem[]> => {
+    async (
+      rawKeywords: string,
+      autoOpenSingle: boolean,
+      alwaysOpenLatest: boolean,
+    ): Promise<NotificationItem[]> => {
       const allNotifications = listNotifications();
       const parsedKeywords = parseKeywords(rawKeywords);
-      const currentNotificationIds = new Set(
-        allNotifications.map((notification) => notification.id),
+
+      const previousIds = new Set(lastIdsRef.current);
+      const hasPreviousSnapshot = previousIds.size > 0;
+      const currentIds = allNotifications.map(
+        (notification) => notification.id,
       );
 
-      if (isMonitorInitialized) {
+      if (hasPreviousSnapshot) {
         const newNotifications = findNewNotifications(
           allNotifications,
-          lastNotificationIds,
-        );
+          previousIds,
+        ).filter((notification) => !notification.isGroup);
 
-        for (const notification of newNotifications) {
-          await handleNewNotificationAlert(notification);
+        if (parsedKeywords.length === 0) {
+          for (const notification of newNotifications) {
+            await handleNewNotificationAlert(notification);
+          }
+        } else {
+          const matchedNewNotifications = filterNotificationsByKeywords(
+            newNotifications,
+            parsedKeywords,
+          );
+
+          if (matchedNewNotifications.length > 0) {
+            if (alwaysOpenLatest) {
+              const notification =
+                matchedNewNotifications[matchedNewNotifications.length - 1];
+              await clickNotification(notification.id);
+            } else if (autoOpenSingle && matchedNewNotifications.length === 1) {
+              const notification = matchedNewNotifications[0];
+              await clickNotification(notification.id);
+            } else {
+              await showHUD(
+                `🔔 命中关键字：${matchedNewNotifications.length} 条`,
+              );
+            }
+          }
         }
       }
 
-      lastNotificationIds = currentNotificationIds;
-      if (!isMonitorInitialized) {
-        isMonitorInitialized = true;
-      }
+      await setLastNotificationIds(currentIds);
 
       if (parsedKeywords.length === 0) {
         return [];
       }
 
-      return allNotifications.filter((notification) => {
-        const searchText =
-          `${notification.app} ${notification.title} ${notification.body}`.toLowerCase();
-        return parsedKeywords.some((keyword) =>
-          searchText.includes(keyword.toLowerCase()),
-        );
-      });
+      return filterNotificationsByKeywords(allNotifications, parsedKeywords);
     },
-    [keywordsStr],
+    [keywordsStr, autoOpenSingleNotification, alwaysOpenFirstNotification],
+    { execute: !isIdsLoading },
   );
+
+  useEffect(() => {
+    if (isIdsLoading) return;
+    const intervalId = setInterval(() => {
+      if (!isLoading) {
+        revalidate();
+      }
+    }, 5000);
+    return () => clearInterval(intervalId);
+  }, [isIdsLoading, isLoading, revalidate]);
 
   if (error) {
     console.error("[ERROR] Failed to get notifications:", error);
