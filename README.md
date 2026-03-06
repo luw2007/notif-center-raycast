@@ -128,6 +128,7 @@ Single monitoring command in menu bar with two modes:
 - New-notification behavior depends on whether keywords are configured:
   - No keywords: show an alert popup for the newest new notification (auto-click after 3s unless dismissed); if multiple arrive at once, it also shows a HUD summary to avoid Raycast execution timeouts
   - With keywords: only react to new notifications that match keywords
+- Transient monitor failures are ignored silently (for example `execution timed out` and temporary Notification Center UI lookup failures)
 - When keywords are configured, auto-open behavior follows existing preferences:
   - If `Always Open Latest Notification` is enabled, it auto-opens the newest matched notification
   - Else if `Auto Open Single Notification` is enabled and only one matched notification is new, it auto-opens it

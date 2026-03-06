@@ -114,25 +114,55 @@ interface ExecOptions {
   env: NodeJS.ProcessEnv;
 }
 
-const EXEC_TIMEOUT_MS = 10000;
+const LIST_EXEC_TIMEOUT_MS = 2500;
+const ACTION_EXEC_TIMEOUT_MS = 5000;
 
-function createExecOptions(): ExecOptions {
+function createExecOptions(timeout: number): ExecOptions {
   return {
     encoding: "utf-8",
-    timeout: EXEC_TIMEOUT_MS,
+    timeout,
     env: { ...process.env, PATH: getEnvPath() },
   };
 }
 
+function normalizeExecErrorText(error: unknown): string {
+  if (!(error instanceof Error)) return "";
+  const stderr =
+    typeof (error as { stderr?: unknown }).stderr === "string"
+      ? (error as { stderr: string }).stderr
+      : "";
+  return `${error.message}\n${stderr}`.toLowerCase();
+}
+
+function isIgnorableListError(error: unknown): boolean {
+  const text = normalizeExecErrorText(error);
+  if (!text) return false;
+  return (
+    text.includes("execution timed out") ||
+    text.includes("timed out") ||
+    text.includes("element not found: hosting view group under window")
+  );
+}
+
 export function listNotifications(): NotificationItem[] {
   const bin = getNotifPath();
-  const output = execSync(`${bin} list`, createExecOptions());
-  return parseNotifications(output);
+  try {
+    const output = execSync(
+      `${bin} list`,
+      createExecOptions(LIST_EXEC_TIMEOUT_MS),
+    );
+    return parseNotifications(output);
+  } catch (error: unknown) {
+    if (isIgnorableListError(error)) {
+      return [];
+    }
+    throw error;
+  }
 }
 
 export function runNotifCommand(action: NotificationAction, id: number): void {
   const bin = getNotifPath();
-  execSync(`${bin} ${action} ${id}`, createExecOptions());
+  execSync(`${bin} ${action} ${id}`, createExecOptions(ACTION_EXEC_TIMEOUT_MS));
 }
 
 export function parseKeywords(keywordsStr: string): string[] {
